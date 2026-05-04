@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Менің күнім үшін ❤️</title>
+
+<style>
+/* Анимацияланған фон */
+body {
+  margin: 0;
+  padding: 0;
+  font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  background: linear-gradient(-45deg, #ff9a9e, #fad0c4, #ffd1ff, #a18cd1);
+  background-size: 400% 400%;
+  animation: gradientBG 15s ease infinite;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  overflow: hidden;
+  position: relative;
+}
+
+@keyframes gradientBG {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+/* Плавающие фото на фоне */
+.bg-photo {
+  position: absolute;
+  width: 150px;
+  height: 150px;
+  object-fit: cover;
+  border-radius: 20px;
+  opacity: 0.2;
+  z-index: 0;
+  filter: blur(2px);
+  animation: floatAround 25s infinite linear;
+}
+
+@keyframes floatAround {
+  0% { transform: translate(0, 0) rotate(0deg); }
+  25% { transform: translate(10vw, 15vh) rotate(10deg); }
+  50% { transform: translate(-5vw, 30vh) rotate(-10deg); }
+  75% { transform: translate(-15vw, 15vh) rotate(5deg); }
+  100% { transform: translate(0, 0) rotate(0deg); }
+}
+
+/* Контейнер */
+.container {
+  padding: 35px;
+  width: 90%;
+  max-width: 420px;
+  background: rgba(255, 255, 255, 0.15);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-radius: 40px;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  box-shadow: 0 25px 50px rgba(0, 0, 0, 0.1);
+  z-index: 10;
+  text-align: center;
+  box-sizing: border-box;
+  position: relative;
+}
+
+.content-wrapper {
+  width: 100%;
+  transition: all 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.content-hidden {
+  opacity: 0;
+  transform: scale(0.9) translateY(15px);
+  filter: blur(10px);
+}
+
+img#photo {
+  width: 100%;
+  max-height: 35vh;
+  object-fit: cover;
+  border-radius: 25px;
+  border: 4px solid rgba(255, 255, 255, 0.8);
+  margin-bottom: 25px;
+  box-shadow: 0 15px 30px rgba(0,0,0,0.15);
+}
+
+.caption { 
+  font-size: 22px; 
+  font-weight: 600; 
+  line-height: 1.4; 
+  margin-bottom: 30px; 
+}
+
+/* Кнопки */
+button {
+  padding: 16px 40px;
+  font-size: 18px;
+  border: none;
+  border-radius: 50px;
+  background: #ff6f91;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: 0 10px 20px rgba(255, 111, 145, 0.3);
+  transition: all 0.4s;
+}
+
+button:hover { transform: scale(1.05); background: #ff5c81; }
+
+.yt-link {
+  display: inline-block;
+  padding: 16px 35px;
+  background: #ff0000;
+  color: white;
+  text-decoration: none;
+  border-radius: 50px;
+  font-weight: bold;
+  margin-top: 10px;
+}
+
+/* Конфетти и сердечки */
+.confetti {
+  position: absolute;
+  pointer-events: none;
+  z-index: 999;
+  font-weight: bold;
+  white-space: nowrap;
+  animation: fallConfetti 4s forwards ease-out;
+}
+
+@keyframes fallConfetti {
+  0% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+  100% { transform: translate(var(--x), var(--y)) rotate(var(--r)); opacity: 0; }
+}
+
+.heart {
+  position: absolute;
+  color: rgba(255, 255, 255, 0.3);
+  pointer-events: none;
+  animation: floating 8s infinite linear;
+  z-index: 1;
+}
+
+@keyframes floating {
+  0% { transform: translateY(110vh) scale(0.5); opacity: 0; }
+  50% { opacity: 0.5; }
+  100% { transform: translateY(-15vh) scale(1.2); opacity: 0; }
+}
+
+/* Уақыт есептегіші */
+.counter-value {
+  font-size: 44px;
+  font-weight: 900;
+  color: #ff6f91;
+  display: block;
+}
+</style>
+</head>
+<body>
+
+<div id="bg-photos-container"></div>
+<div id="hearts-container"></div>
+
+<div class="container">
+  <div id="intro">
+    <h1>Сәлем, жаным! ☀️</h1>
+    <p>Бүгін сенің күнің, сондықтан мен саған кішкене тосынсый дайындадым...</p>
+    <button onclick="start()">Сыйлықты ашу 🎁</button>
+  </div>
+
+  <div id="viewer" style="display: none;" class="content-wrapper">
+    <img id="photo" src="" alt="Фото">
+    <div id="text" class="caption"></div>
+    
+    <div id="counter-box" style="display: none; margin-bottom: 30px;">
+        <span id="counter-val" class="counter-value">0</span>
+        <span id="unit-text"></span>
+    </div>
+
+    <button id="nextBtn" onclick="next()">Ары қарай ✨</button>
+  </div>
+</div>
+
+<script>
+// Қосылған 6-шы фото
+const photos = ["photo1.jpeg", "photo2.jpeg", "photo3.jpeg", "photo4.jpeg", "photo5.jpeg", "photo6.jpeg"];
+const texts = [
+  "Сені қаншалықты қатты жақсы көретінімді тағы бір рет айтқым келеді ❤️",
+  "Сен — менің өмірімдегі ең жарық әрі ең мейірімді жансың 💖",
+  "Әрбір жылы көзқарасың мен күлкің үшін рахмет 💫",
+  "Сені «менің жаным» деп айта алатыныма өте бақыттымын 🎉❤️",
+  "Есіңде болсын: не болса да, мен әрқашан сенің тірегің боламын ❤️💍",
+  "Осы уақытқа дейін қанша уақыт бірге болғанымыз туралы ойладың ба? 😏" // 6-шы фотоның жазуы[cite: 2]
+];
+
+const startDate = new Date(2023, 7, 16); 
+let step = 0;
+
+function createBackground() {
+  const container = document.getElementById('bg-photos-container');
+  photos.forEach((src, i) => {
+    const img = document.createElement('img');
+    img.src = src;
+    img.className = 'bg-photo';
+    img.style.left = Math.random() * 80 + 'vw';
+    img.style.top = Math.random() * 80 + 'vh';
+    img.style.animationDelay = (i * -3) + 's';
+    container.appendChild(img);
+  });
+}
+createBackground();
+
+function start() {
+  document.getElementById("intro").style.display = "none";
+  document.getElementById("viewer").style.display = "block";
+  updateSlide();
+}
+
+function next() {
+  const viewer = document.getElementById("viewer");
+  viewer.classList.add("content-hidden");
+
+  setTimeout(() => {
+    step++;
+    
+    if (step < photos.length) {
+        updateSlide();
+    } else if (step === photos.length) {
+        // Уақытты есептеу кезеңі басталды[cite: 2]
+        document.getElementById("photo").style.display = "none"; // Фотоны енді жасырамыз[cite: 2]
+        showTimeStage("Сол бір керемет күннен бері өтті", "күн", 86400000, "Ого, аз емес!");
+    } else if (step === photos.length + 1) {
+        showTimeStage("Ал сағатпен есептесек, бұл тура", "сағат", 3600000, "Таңқаларлық!");
+    } else if (step === photos.length + 2) {
+        showTimeStage("Минуттар мүлдем байқалмай өтіп жатыр — қазірдің өзінде", "минут", 60000, "Басым айналып кетті!");
+    } else if (step === photos.length + 3) {
+        showTimeStage("Әрбір секунд ерекше болды — барлығы", "секунд", 1000, "Бірақ бір қызық бар... 😏");
+    } else if (step === photos.length + 4) {
+        document.getElementById("counter-box").style.display = "none";
+        document.getElementById("text").innerText = "Осыншама көп уақыт ішінде біз бар-жоғы 5-ақ рет кездесіппіз 😂";
+        document.getElementById("nextBtn").innerText = "Ары қарай... 😅";
+    } else if (step === photos.length + 5) {
+        document.getElementById("text").innerText = "Иә, иә, бар-жоғы 5 рет. Бірақ әрбір кездесу осы күткенімізге тұрарлық болды ❤️";
+        document.getElementById("nextBtn").innerText = "Уәдем 💍";
+    } else if (step === photos.length + 6) {
+        document.getElementById("text").innerHTML = "Қандай қиындық пен қашықтық болса да, біз бәрін жеңіп, соңында мәңгі бірге болатынымызға сенемін ❤️";
+        document.getElementById("nextBtn").innerText = "Тағы бір нәрсе... 🎁";
+    } else if (step === photos.length + 7) {
+        const youtubeLink = "https://youtu.be/ib8TvYiLwyI?si=kMwENBzKRcszhP1P"; 
+        document.getElementById("text").innerHTML = `Мен саған видео дайындадым. Уақытың болғанда көріп шықшы...<br><br><a href="${youtubeLink}" target="_blank" class="yt-link">Видеоны көру ▶️</a>`;
+        document.getElementById("nextBtn").innerText = "Болды ма? 🤔";
+    } 
+    else if (step === photos.length + 8) {
+        document.getElementById("text").innerText = "Ты всё ещё здесь? 😏";
+        document.getElementById("nextBtn").innerText = "Да! ❤️";
+    } else if (step === photos.length + 9) {
+        document.getElementById("text").innerText = "Поздравляю тебя с днем рождения! 🎉";
+        document.getElementById("nextBtn").innerText = "Рахмет! 🥰";
+    } else if (step === photos.length + 10) {
+        document.getElementById("text").innerText = "Сен мен үшін ең қымбат жансың! ✨";
+        document.getElementById("nextBtn").innerText = "Басына қайту 🔄";
+        launchConfetti(); 
+    } else {
+        location.reload();
+    }
+    viewer.classList.remove("content-hidden");
+  }, 600);
+}
+
+function updateSlide() {
+  document.getElementById("photo").src = photos[step];
+  document.getElementById("text").innerText = texts[step];
+  // Егер соңғы (6-шы) фото болса, батырманың атын өзгерту[cite: 2]
+  if (step === photos.length - 1) {
+    document.getElementById("nextBtn").innerText = "Санаймыз ба? ✨";
+  } else {
+    document.getElementById("nextBtn").innerText = "Ары қарай ✨";
+  }
+}
+
+// ... (қалған функциялар өзгеріссіз қалады)[cite: 2]
+
+function launchConfetti() {
+  const words = ["я люблю тебя", "я дорожу тобой", "с днюхой", "❤️", "💖", "✨", "🌸", "🎂"];
+  for (let i = 0; i < 60; i++) {
+    setTimeout(() => {
+      const el = document.createElement('div');
+      el.className = 'confetti';
+      el.innerText = words[Math.floor(Math.random() * words.length)];
+      el.style.color = `hsl(${Math.random() * 360}, 70%, 70%)`;
+      el.style.fontSize = (Math.random() * 20 + 15) + 'px';
+      el.style.left = '50vw';
+      el.style.top = '50vh';
+      const x = (Math.random() - 0.5) * 800; 
+      const y = (Math.random() - 0.5) * 800; 
+      const r = Math.random() * 720; 
+      el.style.setProperty('--x', `${x}px`);
+      el.style.setProperty('--y', `${y}px`);
+      el.style.setProperty('--r', `${r}deg`);
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 4000);
+    }, i * 50);
+  }
+}
+
+function showTimeStage(topText, unit, divisor, btnLabel) {
+  const diffMs = Math.abs(new Date() - startDate);
+  const value = Math.floor(diffMs / divisor);
+  document.getElementById("text").innerText = topText;
+  document.getElementById("counter-box").style.display = "block";
+  animateValue("counter-val", 0, value, 1500);
+  document.getElementById("unit-text").innerText = unit;
+  document.getElementById("nextBtn").innerText = btnLabel;
+}
+
+function animateValue(id, start, end, duration) {
+    const obj = document.getElementById(id);
+    let startTimestamp = null;
+    const stepFn = (timestamp) => {
+        if (!startTimestamp) startTimestamp = timestamp;
+        const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+        obj.innerText = Math.floor(progress * (end - start) + start).toLocaleString('kk-KZ');
+        if (progress < 1) window.requestAnimationFrame(stepFn);
+    };
+    window.requestAnimationFrame(stepFn);
+}
+
+function createHearts() {
+  const container = document.getElementById('hearts-container');
+  setInterval(() => {
+    const heart = document.createElement('div');
+    heart.className = 'heart';
+    heart.innerHTML = ['❤️', '💖', '💗', '💕'][Math.floor(Math.random() * 4)];
+    heart.style.left = Math.random() * 100 + 'vw';
+    heart.style.animationDuration = (Math.random() * 3 + 5) + 's';
+    container.appendChild(heart);
+    setTimeout(() => heart.remove(), 8000);
+  }, 600);
+}
+createHearts();
+</script>
+
+</body>
+</html>
